@@ -1,0 +1,26 @@
+{% extends 'base.html' %}
+{% load dealership_filters %}
+
+{% block title %}Sale #{{ sale.id }} - AutoDealer Pro{% endblock %}
+
+{% block content %}
+<div class="card border-0 shadow-sm">
+    <div class="card-header bg-white border-0 pt-3">
+        <h4 class="mb-0">Sale #{{ sale.id }}</h4>
+    </div>
+    <div class="card-body">
+        <div class="row g-3">
+            <div class="col-md-6"><strong>Car:</strong> <a href="{% url 'car_detail' sale.car.pk %}">{{ sale.car }}</a></div>
+            <div class="col-md-6"><strong>Customer:</strong> <a href="{% url 'customer_detail' sale.customer.pk %}">{{ sale.customer }}</a></div>
+            <div class="col-md-6"><strong>Staff:</strong> {{ sale.staff }}</div>
+            <div class="col-md-6"><strong>Sale Date:</strong> {{ sale.sale_date }}</div>
+            <div class="col-md-6"><strong>Sale Price:</strong> <span class="text-success fw-bold">{{ sale.sale_price|currency }}</span></div>
+            <div class="col-md-6"><strong>Payment Method:</strong> {{ sale.payment_method }}</div>
+        </div>
+    </div>
+    <div class="card-footer bg-white border-0 pb-3">
+        <a href="{% url 'sale_update' sale.pk %}" class="btn btn-primary">Edit</a>
+        <a href="{% url 'sale_list' %}" class="btn btn-outline-secondary">Back</a>
+    </div>
+</div>
+{% endblock %}

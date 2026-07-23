@@ -1,0 +1,21 @@
+{% extends 'base.html' %}
+
+{% block title %}Delete Service - AutoDealer Pro{% endblock %}
+
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-6">
+        <div class="card border-0 shadow-sm">
+            <div class="card-body text-center p-5">
+                <h4>Delete Service Record</h4>
+                <p class="text-muted">Delete service for <strong>{{ object.car }}</strong>?</p>
+                <form method="post" novalidate>
+                    {% csrf_token %}
+                    <button type="submit" class="btn btn-danger">Delete</button>
+                    <a href="{% url 'service_list' %}" class="btn btn-outline-secondary">Cancel</a>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

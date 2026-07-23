@@ -1,0 +1,25 @@
+{% extends 'base.html' %}
+{% load dealership_filters %}
+
+{% block title %}Service #{{ service.id }} - AutoDealer Pro{% endblock %}
+
+{% block content %}
+<div class="card border-0 shadow-sm">
+    <div class="card-header bg-white border-0 pt-3">
+        <h4 class="mb-0">{{ service.service_type }} — {{ service.car }}</h4>
+    </div>
+    <div class="card-body">
+        <div class="row g-3">
+            <div class="col-md-6"><strong>Car:</strong> <a href="{% url 'car_detail' service.car.pk %}">{{ service.car }}</a></div>
+            <div class="col-md-6"><strong>Staff:</strong> {{ service.staff }}</div>
+            <div class="col-md-6"><strong>Service Date:</strong> {{ service.service_date }}</div>
+            <div class="col-md-6"><strong>Cost:</strong> {{ service.service_cost|currency }}</div>
+            <div class="col-12"><strong>Notes:</strong> {{ service.notes|default:"—" }}</div>
+        </div>
+    </div>
+    <div class="card-footer bg-white border-0 pb-3">
+        <a href="{% url 'service_update' service.pk %}" class="btn btn-primary">Edit</a>
+        <a href="{% url 'service_list' %}" class="btn btn-outline-secondary">Back</a>
+    </div>
+</div>
+{% endblock %}

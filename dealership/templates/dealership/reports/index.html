@@ -1,0 +1,229 @@
+{% extends 'base.html' %}
+{% load dealership_filters %}
+
+{% block title %}Reports - AutoDealer Pro{% endblock %}
+
+{% block content %}
+<h1 class="h3 mb-4"><i class="bi bi-bar-chart me-2"></i>Reports & Queries</h1>
+
+<!-- Report 4: Total Revenue Banner -->
+<div class="alert alert-primary d-flex align-items-center mb-4">
+    <i class="bi bi-currency-pound fs-3 me-3"></i>
+    <div>
+        <strong>Total Sales Revenue:</strong>
+        <span class="fs-4 ms-2">{{ total_revenue|currency }}</span>
+    </div>
+</div>
+
+<div class="row g-4">
+    <!-- Report 1: Available Cars -->
+    <div class="col-12">
+        <div class="card border-0 shadow-sm">
+            <div class="card-header bg-white"><h5 class="mb-0">1. Cars Available for Sale</h5></div>
+            <div class="card-body p-0">
+                <div class="table-responsive">
+                    <table class="table table-sm table-hover mb-0">
+                        <thead class="table-light"><tr><th>ID</th><th>Car</th><th>Price</th><th>Mileage</th><th>Fuel</th></tr></thead>
+                        <tbody>
+                            {% for car in available_cars %}
+                            <tr>
+                                <td>{{ car.id }}</td>
+                                <td><a href="{% url 'car_detail' car.pk %}">{{ car }}</a></td>
+                                <td>{{ car.price|currency }}</td>
+                                <td>{{ car.mileage }} mi</td>
+                                <td>{{ car.fuel_type }}</td>
+                            </tr>
+                            {% empty %}
+                            <tr><td colspan="5" class="text-center text-muted">No available cars.</td></tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Report 2: Sales by Date -->
+    <div class="col-lg-6">
+        <div class="card border-0 shadow-sm h-100">
+            <div class="card-header bg-white"><h5 class="mb-0">2. Sales by Date</h5></div>
+            <div class="card-body">
+                <form method="get" class="d-flex gap-2 mb-3">
+                    {{ date_form.sale_date }}
+                    <button type="submit" class="btn btn-primary btn-sm">Filter</button>
+                </form>
+                {% if date_form_errors %}
+                <div class="alert alert-danger py-2 small">{{ date_form_errors.sale_date.0 }}</div>
+                {% endif %}
+                {% if selected_date %}<p class="small text-muted">Showing sales for {{ selected_date }}</p>{% endif %}
+                <table class="table table-sm">
+                    <thead><tr><th>Car</th><th>Customer</th><th>Price</th></tr></thead>
+                    <tbody>
+                        {% for sale in sales_by_date %}
+                        <tr><td>{{ sale.car }}</td><td>{{ sale.customer }}</td><td>{{ sale.sale_price|currency }}</td></tr>
+                        {% empty %}
+                        <tr><td colspan="3" class="text-muted">No sales found.</td></tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <!-- Report 3: Sales by Staff -->
+    <div class="col-lg-6">
+        <div class="card border-0 shadow-sm h-100">
+            <div class="card-header bg-white"><h5 class="mb-0">3. Sales by Staff Member</h5></div>
+            <div class="card-body">
+                <form method="get" class="d-flex gap-2 mb-3">
+                    {{ staff_form.staff }}
+                    <button type="submit" class="btn btn-primary btn-sm">Filter</button>
+                </form>
+                <table class="table table-sm">
+                    <thead><tr><th>Car</th><th>Customer</th><th>Date</th><th>Price</th></tr></thead>
+                    <tbody>
+                        {% for sale in sales_by_staff %}
+                        <tr><td>{{ sale.car }}</td><td>{{ sale.customer }}</td><td>{{ sale.sale_date }}</td><td>{{ sale.sale_price|currency }}</td></tr>
+                        {% empty %}
+                        <tr><td colspan="4" class="text-muted">No sales found.</td></tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <!-- Report 5: Customer Purchase History -->
+    <div class="col-lg-6">
+        <div class="card border-0 shadow-sm h-100">
+            <div class="card-header bg-white"><h5 class="mb-0">5. Customer Purchase History</h5></div>
+            <div class="card-body">
+                <form method="get" class="d-flex gap-2 mb-3">
+                    {{ customer_form.customer }}
+                    <button type="submit" class="btn btn-primary btn-sm">View</button>
+                </form>
+                {% if customer_purchases %}
+                <table class="table table-sm">
+                    <thead><tr><th>Car</th><th>Date</th><th>Price</th><th>Staff</th></tr></thead>
+                    <tbody>
+                        {% for sale in customer_purchases %}
+                        <tr><td>{{ sale.car }}</td><td>{{ sale.sale_date }}</td><td>{{ sale.sale_price|currency }}</td><td>{{ sale.staff }}</td></tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+                {% elif selected_customer %}
+                <p class="text-muted">No purchases for {{ selected_customer }}.</p>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+
+    <!-- Report 7: Upcoming Services -->
+    <div class="col-lg-6">
+        <div class="card border-0 shadow-sm h-100">
+            <div class="card-header bg-white"><h5 class="mb-0">7. Upcoming Services (30 days)</h5></div>
+            <div class="card-body p-0">
+                <table class="table table-sm mb-0">
+                    <thead class="table-light"><tr><th>Car</th><th>Type</th><th>Date</th><th>Staff</th></tr></thead>
+                    <tbody>
+                        {% for service in upcoming_services %}
+                        <tr><td>{{ service.car }}</td><td>{{ service.service_type }}</td><td>{{ service.service_date }}</td><td>{{ service.staff }}</td></tr>
+                        {% empty %}
+                        <tr><td colspan="4" class="text-center text-muted">No upcoming services.</td></tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <!-- Report 8: Top Selling Staff -->
+    <div class="col-lg-6">
+        <div class="card border-0 shadow-sm h-100">
+            <div class="card-header bg-white"><h5 class="mb-0">8. Top Selling Staff</h5></div>
+            <div class="card-body p-0">
+                <table class="table table-sm mb-0">
+                    <thead class="table-light"><tr><th>Rank</th><th>Staff</th><th>Sales</th><th>Revenue</th></tr></thead>
+                    <tbody>
+                        {% for member in top_staff %}
+                        <tr>
+                            <td>{{ forloop.counter }}</td>
+                            <td>{{ member.full_name }}</td>
+                            <td>{{ member.sales_count }}</td>
+                            <td>{{ member.revenue|currency }}</td>
+                        </tr>
+                        {% empty %}
+                        <tr><td colspan="4" class="text-center text-muted">No data.</td></tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <!-- Report 9: Most Expensive Sales -->
+    <div class="col-lg-6">
+        <div class="card border-0 shadow-sm h-100">
+            <div class="card-header bg-white"><h5 class="mb-0">9. Most Expensive Cars Sold</h5></div>
+            <div class="card-body p-0">
+                <table class="table table-sm mb-0">
+                    <thead class="table-light"><tr><th>Car</th><th>Customer</th><th>Price</th><th>Date</th></tr></thead>
+                    <tbody>
+                        {% for sale in expensive_sales %}
+                        <tr><td>{{ sale.car }}</td><td>{{ sale.customer }}</td><td>{{ sale.sale_price|currency }}</td><td>{{ sale.sale_date }}</td></tr>
+                        {% empty %}
+                        <tr><td colspan="4" class="text-center text-muted">No sales.</td></tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <!-- Report 6: Cars with Service History -->
+    <div class="col-lg-6">
+        <div class="card border-0 shadow-sm h-100">
+            <div class="card-header bg-white"><h5 class="mb-0">6. Cars with Service History</h5></div>
+            <div class="card-body p-0">
+                <table class="table table-sm mb-0">
+                    <thead class="table-light"><tr><th>Car</th><th>Services</th><th>Status</th></tr></thead>
+                    <tbody>
+                        {% for car in serviced_cars %}
+                        <tr>
+                            <td><a href="{% url 'car_detail' car.pk %}">{{ car }}</a></td>
+                            <td>{{ car.services.count }}</td>
+                            <td><span class="badge {% if car.status == 'Available' %}bg-success{% else %}bg-danger{% endif %}">{{ car.status }}</span></td>
+                        </tr>
+                        {% empty %}
+                        <tr><td colspan="3" class="text-center text-muted">No serviced cars.</td></tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <!-- Report 10: Monthly Sales Summary -->
+    <div class="col-12">
+        <div class="card border-0 shadow-sm">
+            <div class="card-header bg-white"><h5 class="mb-0">10. Monthly Sales Summary</h5></div>
+            <div class="card-body p-0">
+                <table class="table table-hover mb-0">
+                    <thead class="table-light"><tr><th>Month</th><th>Total Sales</th><th>Total Revenue</th></tr></thead>
+                    <tbody>
+                        {% for row in monthly_summary %}
+                        <tr>
+                            <td>{{ row.month|date:"F Y" }}</td>
+                            <td>{{ row.total_sales }}</td>
+                            <td>{{ row.total_revenue|currency }}</td>
+                        </tr>
+                        {% empty %}
+                        <tr><td colspan="3" class="text-center text-muted">No sales data.</td></tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

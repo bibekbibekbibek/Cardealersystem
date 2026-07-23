@@ -1,0 +1,47 @@
+{% extends 'base.html' %}
+{% load dealership_filters %}
+
+{% block title %}{{ customer }} - AutoDealer Pro{% endblock %}
+
+{% block content %}
+<nav aria-label="breadcrumb" class="mb-3">
+    <ol class="breadcrumb">
+        <li class="breadcrumb-item"><a href="{% url 'customer_list' %}">Customers</a></li>
+        <li class="breadcrumb-item active">{{ customer }}</li>
+    </ol>
+</nav>
+
+<div class="card border-0 shadow-sm">
+    <div class="card-header bg-white border-0 pt-3">
+        <h4 class="mb-0">{{ customer.full_name }}</h4>
+    </div>
+    <div class="card-body">
+        <div class="row g-3">
+            <div class="col-md-6"><strong>Email:</strong> {{ customer.email }}</div>
+            <div class="col-md-6"><strong>Phone:</strong> {{ customer.phone }}</div>
+            <div class="col-md-12"><strong>Address:</strong> {{ customer.address }}, {{ customer.city }}, {{ customer.postcode }}</div>
+        </div>
+        {% if purchases %}
+        <hr>
+        <h5>Purchase History</h5>
+        <table class="table table-sm">
+            <thead><tr><th>Car</th><th>Date</th><th>Price</th><th>Staff</th></tr></thead>
+            <tbody>
+                {% for sale in purchases %}
+                <tr>
+                    <td><a href="{% url 'sale_detail' sale.pk %}">{{ sale.car }}</a></td>
+                    <td>{{ sale.sale_date }}</td>
+                    <td>{{ sale.sale_price|currency }}</td>
+                    <td>{{ sale.staff }}</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+        {% endif %}
+    </div>
+    <div class="card-footer bg-white border-0 pb-3">
+        <a href="{% url 'customer_update' customer.pk %}" class="btn btn-primary">Edit</a>
+        <a href="{% url 'customer_list' %}" class="btn btn-outline-secondary">Back</a>
+    </div>
+</div>
+{% endblock %}
