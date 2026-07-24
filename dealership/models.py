@@ -158,7 +158,7 @@ class Sale(models.Model):
         ('Debit Card', 'Debit Card'),
     ]
 
-    car = models.ForeignKey(Car, on_delete=models.PROTECT, related_name='sales')
+    car = models.OneToOneField(Car, on_delete=models.PROTECT, related_name='sale')
     customer = models.ForeignKey(Customer, on_delete=models.PROTECT, related_name='purchases')
     staff = models.ForeignKey(Staff, on_delete=models.PROTECT, related_name='sales')
     sale_date = models.DateField()

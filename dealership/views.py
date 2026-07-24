@@ -111,7 +111,9 @@ class CarDetailView(DetailView):
 
     def get_context_data(self, **kwargs):
         ctx = super().get_context_data(**kwargs)
-        ctx['sales'] = self.object.sales.select_related('customer', 'staff')
+        ctx['sales'] = list(
+            Sale.objects.filter(car=self.object).select_related('customer', 'staff')
+        )
         ctx['services'] = self.object.services.select_related('staff')
         return ctx
 
